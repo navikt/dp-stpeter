@@ -1,6 +1,7 @@
 package no.nav.dagpenger.tilgangsmaskin
 
 import io.ktor.http.HttpStatusCode
+import io.opentelemetry.instrumentation.annotations.WithSpan
 import no.nav.dagpenger.api.models.IdentForesporsel
 import no.nav.dagpenger.logging.Oppslagslogg
 import no.nav.dagpenger.logging.TeamLogg
@@ -16,14 +17,15 @@ class TilgangsmaskinResponseService(
         private val oppslagslogg = Oppslagslogg()
     }
 
-    fun evaluerTilgangTilPersonKomplett(
+    @WithSpan("evaluerTilgangTilPersonKomplett")
+    suspend fun evaluerTilgangTilPersonKomplett(
         identForesporsel: IdentForesporsel,
         token: OidcToken,
         callId: String?,
     ) {
         val ident = identForesporsel.tilIdent()
 
-        teamLogg.withContext(
+        teamLogg.withContextAsync(
             "navIdent" to token.navIdent(),
             "callId" to callId,
             *identForesporsel.toContextMap(),

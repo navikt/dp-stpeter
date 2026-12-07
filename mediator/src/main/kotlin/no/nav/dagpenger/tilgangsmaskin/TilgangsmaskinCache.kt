@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Clock
 import io.micrometer.core.instrument.Tag
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
+import io.opentelemetry.instrumentation.annotations.WithSpan
 import io.prometheus.metrics.model.registry.PrometheusRegistry
 import no.nav.dagpenger.cache.Key
 import no.nav.dagpenger.cache.Redis
@@ -25,6 +26,7 @@ class TilgangsmaskinCache(
             Clock.SYSTEM,
         )
 
+    @WithSpan("TilgangsmaskinCache.set")
     suspend fun set(
         token: OidcToken,
         ident: String,
@@ -34,6 +36,7 @@ class TilgangsmaskinCache(
         redis.set(key(token, ident, endpoint), objectMapper.writeValueAsBytes(value.toCached()))
     }
 
+    @WithSpan("TilgangsmaskinCache.get")
     suspend fun get(
         token: OidcToken,
         ident: String,
