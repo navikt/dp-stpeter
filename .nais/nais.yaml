@@ -83,7 +83,8 @@ spec:
       rules:
         - application: dp-migrering
           namespace: teamdagpenger
-#          cluster: "{{environment}}-fss"
+        - application: dp-datadeling
+          namespace: teamdagpenger
         {{#if wonderwalled}}
         - application: azure-token-generator
           namespace: nais
