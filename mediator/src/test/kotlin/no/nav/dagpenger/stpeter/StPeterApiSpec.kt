@@ -136,25 +136,6 @@ class StPeterApiSpec :
             }
         }
 
-        "skal gi 401 ved manglende saksbehandler gruppe" {
-            StPeterSystem.avvisScenario().test(redis) {
-                withMockAuthServerAndTestApplication(this.api) {
-                    val token =
-                        testAzureAdToken(
-                            adGrupper = listOf("feil-gruppe"),
-                            navIdent = "Z123456",
-                        )
-                    sjekkTilgang(token, IDENT_UTEN_TILGANG).apply {
-                        status.value shouldBe 401
-                        val body = bodyAsText()
-                        body.shouldBeValidJson()
-                        val httpProblem = objectMapper.readValue(body, HttpProblem::class.java)
-                        httpProblem.shouldBeInstanceOf<HttpProblem>()
-                    }
-                }
-            }
-        }
-
         "skal gi 401 ved manglende token" {
             StPeterSystem.avvisScenario().test(redis) {
                 withMockAuthServerAndTestApplication(this.api) {

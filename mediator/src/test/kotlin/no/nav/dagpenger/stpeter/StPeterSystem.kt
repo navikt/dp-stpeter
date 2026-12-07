@@ -14,12 +14,10 @@ import io.ktor.server.application.Application
 import no.nav.dagpenger.RedisTestServer
 import no.nav.dagpenger.TestApplication.AZURE_AD_ISSUER_ID
 import no.nav.dagpenger.TestApplication.CLIENT_ID
-import no.nav.dagpenger.TestApplication.SAKSBEHANDLER_GRUPPE
 import no.nav.dagpenger.TestApplication.mockOAuth2Server
 import no.nav.dagpenger.TestApplication.tokenProvider
 import no.nav.dagpenger.api.auth.AuthFactory
 import no.nav.dagpenger.api.auth.AuthFactory.azure_app
-import no.nav.dagpenger.konfigurasjon.Configuration
 import no.nav.dagpenger.objectMapper
 import no.nav.dagpenger.tilgangsmaskin.TilgangsmaskinCache
 import no.nav.dagpenger.tilgangsmaskin.TilgangsmaskinClient
@@ -112,7 +110,6 @@ class StPeterSystem(
         AuthFactory(
             ConfigurationMap(
                 mapOf(
-                    Configuration.Grupper.saksbehandler.name to SAKSBEHANDLER_GRUPPE,
                     azure_app.client_id.name to CLIENT_ID,
                     azure_app.well_known_url.name to "${
                         mockOAuth2Server.wellKnownUrl(

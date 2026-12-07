@@ -18,7 +18,6 @@ import no.nav.dagpenger.api.auth.validering.autoriser
 import no.nav.dagpenger.konfigurasjon.Configuration
 import no.nav.dagpenger.objectMapper
 import java.net.URI
-import java.net.URL
 import java.util.concurrent.TimeUnit
 
 class AuthFactory(
@@ -37,25 +36,27 @@ class AuthFactory(
     }
 
     fun JWTAuthenticationProvider.Config.azureAd() {
-        val saksbehandlerGruppe = properties[Configuration.Grupper.saksbehandler]
-        // val apper: List<String> = properties[Configuration.Maskintilgang.navn]
         realm = Configuration.APP_NAME
         verifiserTokenFormatOgSignatur()
-        autoriser(saksbehandlerGruppe, emptyList())
+        autoriser()
     }
 
     private fun JWTAuthenticationProvider.Config.verifiserTokenFormatOgSignatur() {
-        verifier(
-            jwkProvider = jwkProvider(URI(azureAdConfiguration.jwksUri).toURL()),
-            issuer = azureAdConfiguration.issuer,
-            configure = {
-                withAudience(properties[azure_app.client_id])
-            },
-        )
+        verifier(azureAdConfiguration.jwkProvider, azureAdConfiguration.issuer) {
+            withAudience(properties[azure_app.client_id])
+            withClaimPresence("azp")
+        }
     }
+}
 
-    private fun jwkProvider(url: URL) =
-        JwkProviderBuilder(url)
+private data class OpenIdConfiguration(
+    @param:JsonProperty("jwks_uri") val jwksUri: String,
+    @param:JsonProperty("issuer") val issuer: String,
+    @param:JsonProperty("token_endpoint") val tokenEndpoint: String,
+    @param:JsonProperty("authorization_endpoint") val authorizationEndpoint: String,
+) {
+    val jwkProvider =
+        JwkProviderBuilder(URI(jwksUri).toURL())
             .cached(10, 24, TimeUnit.HOURS) // cache up to 10 JWKs for 24 hours
             .rateLimited(
                 10,
@@ -64,13 +65,6 @@ class AuthFactory(
             ) // if not cached, only allow max 10 different keys per minute to be fetched from external provider
             .build()
 }
-
-private data class OpenIdConfiguration(
-    @param:JsonProperty("jwks_uri") val jwksUri: String,
-    @param:JsonProperty("issuer") val issuer: String,
-    @param:JsonProperty("token_endpoint") val tokenEndpoint: String,
-    @param:JsonProperty("authorization_endpoint") val authorizationEndpoint: String,
-)
 
 private val httpClient =
     HttpClient(CIO) {
