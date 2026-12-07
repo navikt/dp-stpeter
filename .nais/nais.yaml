@@ -63,9 +63,6 @@ spec:
       enabled: true
       allowAllUsers: true
       tenant: "{{azure.tenant}}"
-      claims:
-        groups:
-          - id: "{{azure.grupper.saksbehandler}}"
   observability:
     logging:
       destinations:
