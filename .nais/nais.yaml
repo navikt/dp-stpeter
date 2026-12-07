@@ -43,8 +43,6 @@ spec:
   env:
     - name: JDK_JAVA_OPTIONS
       value: -XX:+UseParallelGC -XX:MaxRAMPercentage=75.0 -XX:ActiveProcessorCount=4
-    - name: GRUPPER_SAKSBEHANDLER
-      value: "{{azure.grupper.saksbehandler}}"
     - name: TILGANGSMASKIN_API_URL
       value: http://populasjonstilgangskontroll.tilgangsmaskin
     - name: TILGANGSMASKIN_API_SCOPE
