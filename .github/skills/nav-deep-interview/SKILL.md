@@ -1,6 +1,6 @@
 ---
 name: nav-deep-interview
-description: Strukturert intervju som avdekker blindsoner i Nav-prosjekter — personvern, auth, avhengigheter og observerbarhet
+description: 'Strukturert intervju som finner blindsoner: personvern, auth, avhengigheter og observerbarhet. Bruk når kravene til et nytt prosjekt er uklare (requirements).'
 license: MIT
 metadata:
   domain: general
@@ -26,7 +26,7 @@ Still dette spørsmålet først:
 > - Backend API (Kotlin/Ktor eller Spring Boot)
 > - Hendelsekonsument (Kafka / Rapids & Rivers)
 > - Frontend for innbygger (Next.js + ID-porten)
-> - Frontend for saksbehandler (Next.js + Azure AD)
+> - Frontend for saksbehandler (Next.js + Entra ID)
 > - Batchjobb (Naisjob)
 > - Fullstack (frontend + BFF + backend)
 
