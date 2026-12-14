@@ -8,7 +8,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.20")
     implementation("ch.qos.logback:logback-classic:1.6.8")
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
-    implementation("no.nav.common:audit-log:4.2026.12.02_07.46-685e4d5ddb15")
+    implementation("no.nav.common:audit-log:4.2026.12.13_19.02-ca6db90ababc")
 
     testImplementation("io.kotest:kotest-assertions-core-jvm:${libs.versions.kotest.get()}")
     testImplementation("io.kotest:kotest-assertions-json:${libs.versions.kotest.get()}")
