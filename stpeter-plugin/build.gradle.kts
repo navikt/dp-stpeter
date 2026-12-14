@@ -4,13 +4,13 @@ plugins {
     id("publish-lib")
 }
 dependencies {
-    val dpBibliotekerVersion = "2026.10.13-18.23.d38287e82be2"
+    val dpBibliotekerVersion = "2026.11.12-12.16.6c115ef19241"
 
     implementation(libs.bundles.ktor.client)
     implementation("no.nav.dagpenger:ktor-client-metrics:$dpBibliotekerVersion")
 
-    implementation("io.prometheus:prometheus-metrics-core:1.9.0")
-    implementation("io.micrometer:micrometer-registry-prometheus:1.17.1")
+    implementation("io.prometheus:prometheus-metrics-core:1.10.0")
+    implementation("io.micrometer:micrometer-registry-prometheus:1.18.0")
 
     implementation("tools.jackson.module:jackson-module-blackbird:${libs.versions.jackson.get()}")
     implementation("no.nav.dagpenger:oauth2-klient:$dpBibliotekerVersion")

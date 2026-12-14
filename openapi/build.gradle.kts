@@ -1,5 +1,5 @@
 plugins {
-    id("ch.acanda.gradle.fabrikt") version "1.43.0"
+    id("ch.acanda.gradle.fabrikt") version "1.45.0"
     id("common")
     idea
     `java-library`
@@ -34,7 +34,7 @@ ktlint {
 }
 
 dependencies {
-    implementation("com.fasterxml.jackson.core:jackson-annotations:2.22")
+    implementation("com.fasterxml.jackson.core:jackson-annotations:2.23")
     // implementation(libs.bundles.jackson)
 }
 

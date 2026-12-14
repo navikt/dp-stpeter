@@ -1,13 +1,13 @@
 plugins {
     id("common")
     application
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("plugin.serialization") version "2.5.0"
     alias(libs.plugins.shadow.jar)
 }
 
 dependencies {
 
-    val dpBibliotekerVersion = "2026.10.13-18.23.d38287e82be2"
+    val dpBibliotekerVersion = "2026.11.12-12.16.6c115ef19241"
 
     implementation(project(path = ":konfigurasjon"))
     implementation(project(path = ":openapi"))
@@ -24,11 +24,11 @@ dependencies {
 
     implementation(libs.konfig)
     implementation(libs.kotlin.logging)
-    implementation("io.prometheus:prometheus-metrics-core:1.9.0")
-    implementation("io.micrometer:micrometer-registry-prometheus:1.17.1")
+    implementation("io.prometheus:prometheus-metrics-core:1.10.0")
+    implementation("io.micrometer:micrometer-registry-prometheus:1.18.0")
     implementation("org.slf4j:slf4j-api:2.0.20")
 
-    implementation("ch.qos.logback:logback-classic:1.6.5")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
     implementation("io.lettuce:lettuce-core:7.9.0.RELEASE")
 
@@ -59,9 +59,9 @@ dependencies {
     testImplementation(libs.ktor.client.mock)
     testImplementation("io.ktor:ktor-server-test-host-jvm:${libs.versions.ktor.get()}")
     testImplementation("io.ktor:ktor-client-content-negotiation:${libs.versions.ktor.get()}")
-    testImplementation("com.approvaltests:approvaltests:31.0.0")
+    testImplementation("com.approvaltests:approvaltests:32.2.0")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
-    testImplementation("com.redis:testcontainers-redis:3.0.0")
+    testImplementation("com.redis:testcontainers-redis:3.0.1")
     testImplementation("org.testcontainers:testcontainers:2.0.5")
 }
 

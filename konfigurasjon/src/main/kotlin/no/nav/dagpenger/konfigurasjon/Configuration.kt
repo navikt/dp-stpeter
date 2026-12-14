@@ -4,8 +4,6 @@ import com.natpryce.konfig.ConfigurationMap
 import com.natpryce.konfig.ConfigurationProperties
 import com.natpryce.konfig.EnvironmentVariables
 import com.natpryce.konfig.Key
-import com.natpryce.konfig.PropertyGroup
-import com.natpryce.konfig.getValue
 import com.natpryce.konfig.overriding
 import com.natpryce.konfig.stringType
 
@@ -16,10 +14,6 @@ object Configuration {
         ConfigurationMap(
             mapOf(),
         )
-
-    object Grupper : PropertyGroup() {
-        val saksbehandler by stringType
-    }
 
     val tilgangsMaskinApiUrl by lazy { properties[Key("TILGANGSMASKIN_API_URL", stringType)] }
 

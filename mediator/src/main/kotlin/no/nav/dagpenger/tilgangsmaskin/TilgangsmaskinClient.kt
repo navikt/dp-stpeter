@@ -17,7 +17,6 @@ import io.micrometer.core.instrument.Tag
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import io.prometheus.metrics.model.registry.PrometheusRegistry
-import kotlinx.coroutines.runBlocking
 import kotlinx.io.IOException
 import no.nav.dagpenger.api.models.IdentForesporsel
 import no.nav.dagpenger.logging.TeamLogg
@@ -50,66 +49,68 @@ class TilgangsmaskinClient(
 
     fun utfallCount(name: String): Double = prometheus.counter(METRIC_NAME, listOf(Tag.of("utfall", name))).count()
 
-    override fun harTilgangTilPersonKomplett(
+    override suspend fun harTilgangTilPersonKomplett(
         ident: IdentForesporsel,
         token: OidcToken,
         callId: String?,
     ): TilgangsmaskinResponse = sjekkTilgang(ident, token, "komplett", callId = callId)
 
-    override fun harTilgangTilPersonKjerne(
+    override suspend fun harTilgangTilPersonKjerne(
         ident: IdentForesporsel,
         token: OidcToken,
         callId: String?,
     ): TilgangsmaskinResponse = sjekkTilgang(ident, token, "kjerne", callId)
 
-    private fun sjekkTilgang(
+    private suspend fun sjekkTilgang(
         identForesporsel: IdentForesporsel,
         token: OidcToken,
         endpoint: String,
         callId: String?,
-    ): TilgangsmaskinResponse =
-        runBlocking {
+    ): TilgangsmaskinResponse {
+        val cachedResponse =
             cache
                 .get(
                     token = token,
                     ident = identForesporsel.ident,
                     endpoint = endpoint,
-                )?.let {
-                    teamLogg.info(
-                        "navIdent" to token.navIdent(),
-                        "endpoint" to endpoint,
-                        "callId" to callId,
-                        *identForesporsel.toContextMap(),
-                    ) { "Fant svar i cache" }
-                    return@runBlocking it
-                }
-
-            // Kaster BadRequestException (400) for reelle 4xx-svar og ServerResponseException
-            // (havner på 500 via StatusPages) for 5xx. IOException (f.eks. timeout) og andre
-            // uventede feil skal IKKE fanges opp og tvinges til 400 her — de skal falle gjennom
-            // til StatusPages' generiske Throwable-handler og svare 500.
-            //
-            // 🔴 Rød sone: feilklassifiseringen under avgjør hva som blir alarmert på i Grafana.
-            // Vurder om "io_error" (tapt kontakt/timeout) bør skilles fra "server_error" i egen
-            // alert med strengere terskel, siden det kan indikere nettverks-/DNS-problemer og
-            // ikke bare at tilgangsmaskin selv svarer med feil.
-            val response =
-                requestTilgangsmaskin(
-                    endpoint = endpoint,
-                    token = token,
-                    identForesporsel = identForesporsel,
-                    callId = callId,
                 )
 
-            cache.set(
-                token = token,
-                ident = identForesporsel.ident,
+        if (cachedResponse != null) {
+            teamLogg.info(
+                "navIdent" to token.navIdent(),
+                "endpoint" to endpoint,
+                "callId" to callId,
+                *identForesporsel.toContextMap(),
+            ) { "Fant svar i cache" }
+            return cachedResponse
+        }
+
+        // Kaster BadRequestException (400) for reelle 4xx-svar og ServerResponseException
+        // (havner på 500 via StatusPages) for 5xx. IOException (f.eks. timeout) og andre
+        // uventede feil skal IKKE fanges opp og tvinges til 400 her — de skal falle gjennom
+        // til StatusPages' generiske Throwable-handler og svare 500.
+        //
+        // 🔴 Rød sone: feilklassifiseringen under avgjør hva som blir alarmert på i Grafana.
+        // Vurder om "io_error" (tapt kontakt/timeout) bør skilles fra "server_error" i egen
+        // alert med strengere terskel, siden det kan indikere nettverks-/DNS-problemer og
+        // ikke bare at tilgangsmaskin selv svarer med feil.
+        val response =
+            requestTilgangsmaskin(
                 endpoint = endpoint,
-                value = response,
+                token = token,
+                identForesporsel = identForesporsel,
+                callId = callId,
             )
 
-            response
-        }
+        cache.set(
+            token = token,
+            ident = identForesporsel.ident,
+            endpoint = endpoint,
+            value = response,
+        )
+
+        return response
+    }
 
     private suspend fun requestTilgangsmaskin(
         endpoint: String,

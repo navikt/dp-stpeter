@@ -5,7 +5,7 @@ plugins {
 }
 dependencies {
 
-    val dpBibliotekerVersion = "2026.10.13-18.23.d38287e82be2"
+    val dpBibliotekerVersion = "2026.11.12-12.16.6c115ef19241"
 
     implementation(libs.bundles.ktor.server)
     implementation(libs.mock.oauth2.server)

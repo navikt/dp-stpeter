@@ -43,8 +43,6 @@ spec:
   env:
     - name: JDK_JAVA_OPTIONS
       value: -XX:+UseParallelGC -XX:MaxRAMPercentage=75.0 -XX:ActiveProcessorCount=4
-    - name: GRUPPER_SAKSBEHANDLER
-      value: "{{azure.grupper.saksbehandler}}"
     - name: TILGANGSMASKIN_API_URL
       value: http://populasjonstilgangskontroll.tilgangsmaskin
     - name: TILGANGSMASKIN_API_SCOPE
@@ -63,9 +61,6 @@ spec:
       enabled: true
       allowAllUsers: true
       tenant: "{{azure.tenant}}"
-      claims:
-        groups:
-          - id: "{{azure.grupper.saksbehandler}}"
   observability:
     logging:
       destinations:
@@ -86,7 +81,8 @@ spec:
       rules:
         - application: dp-migrering
           namespace: teamdagpenger
-          cluster: "{{environment}}-fss"
+        - application: dp-datadeling
+          namespace: teamdagpenger
         {{#if wonderwalled}}
         - application: azure-token-generator
           namespace: nais

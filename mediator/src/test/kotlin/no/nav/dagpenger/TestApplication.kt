@@ -21,8 +21,6 @@ object TestApplication {
 
     const val AZURE_AD_ISSUER_ID = "azureAd"
     const val CLIENT_ID = "clientId"
-    const val SAKSBEHANDLER_GRUPPE = "saksbehandler-gruppe"
-
     val tokenProvider =
         TokenProvider(
             mapOf(
@@ -33,10 +31,7 @@ object TestApplication {
             ),
         )
 
-    fun testAzureAdToken(
-        adGrupper: List<String> = listOf(SAKSBEHANDLER_GRUPPE),
-        navIdent: String,
-    ): String =
+    fun testAzureAdToken(navIdent: String): String =
         mockOAuth2Server
             .issueToken(
                 issuerId = AZURE_AD_ISSUER_ID,
@@ -44,7 +39,6 @@ object TestApplication {
                 claims =
                     mapOf(
                         "NAVident" to navIdent,
-                        "groups" to adGrupper,
                     ),
             ).serialize()
 
