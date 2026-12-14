@@ -1,0 +1,15 @@
+{
+  "description": "Finn personopplysninger i repo og Git-historikk, og planlegg trygg opprydding. Bruk når du gjør PII-audit eller finner fødselsnummer i testdata (BFG, git-filter-repo).",
+  "domain": "auth",
+  "tags": ["privacy", "pii", "git", "history", "bfg", "git-filter-repo"],
+  "examples": [
+    {
+      "prompt": "Undersøk om repoet har personopplysninger i filer eller historikk uten å vise funnene i chatten",
+      "scenario": "Avgrenset kartlegging før opprydding"
+    },
+    {
+      "prompt": "Vi har slettet en CSV med fødselsnummer, men den ligger i Git-historikken. Bør vi bruke BFG Repo-Cleaner?",
+      "scenario": "Valg av verktøy og godkjent plan for historikkrydding"
+    }
+  ]
+}

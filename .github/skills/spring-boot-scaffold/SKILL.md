@@ -1,8 +1,8 @@
 ---
 name: spring-boot-scaffold
-description: Scaffold et nytt Spring Boot Kotlin-prosjekt med Nais-konfigurasjon, Flyway og standard Nav-mønstre
+description: 'Nytt Spring Boot-prosjekt i Kotlin med Nais-konfigurasjon, Flyway og Nav-mønstre. Bruk når du starter en ny Spring Boot-tjeneste (scaffold Spring Boot app).'
 license: MIT
-compatibility: Kotlin with Spring Boot on Nais
+compatibility: Kotlin med Spring Boot på Nais
 metadata:
   domain: backend
   tags: spring-boot kotlin scaffold nais project-setup
@@ -10,7 +10,7 @@ metadata:
 
 # Spring Boot Kotlin Project Scaffold
 
-Scaffold a new Spring Boot project with Nav standards: Nais manifest, Flyway migrations, Azure AD, health endpoints, and Docker.
+Scaffold a new Spring Boot project with Nav standards: Nais manifest, Flyway migrations, Entra ID, health endpoints, and Docker.
 
 ## Workflow
 
@@ -50,7 +50,7 @@ my-app/
 │   │   │       └── ResourceDTO.kt
 │   │   └── resources/
 │   │       ├── application.yml
-│   │       ├── application-dev.yml
+│   │       ├── application-local.yml
 │   │       └── db/migration/
 │   │           └── V1__initial_schema.sql
 │   └── test/
@@ -68,10 +68,10 @@ my-app/
 
 ```kotlin
 plugins {
-    id("org.springframework.boot") version "3.4.1"
+    id("org.springframework.boot") version "3.5.16" // latest 3.5.x; moving to 4.x needs webmvc/Jackson 3/token-support 6 changes, see nav-plan
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.1.0"
-    kotlin("plugin.spring") version "2.1.0"
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.spring") version "2.4.21"
 }
 
 group = "no.nav"
@@ -100,12 +100,12 @@ dependencies {
     implementation("net.logstash.logback:logstash-logback-encoder:8.0")
 
     // Nav token-validation
-    implementation("no.nav.security:token-validation-spring:5.0.13")
+    implementation("no.nav.security:token-validation-spring:5.0.30")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("no.nav.security:mock-oauth2-server:2.1.10")
-    testImplementation("org.testcontainers:postgresql:1.20.4")
-    testImplementation("org.testcontainers:junit-jupiter:1.20.4")
+    testImplementation("no.nav.security:mock-oauth2-server:6.1.4")
+    testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("io.mockk:mockk:1.13.14")
 }
 
@@ -125,11 +125,23 @@ tasks.withType<Test> {
 ```kotlin
 package no.nav.myapp
 
+import com.zaxxer.hikari.HikariDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties
 import org.springframework.boot.runApplication
+import org.springframework.context.annotation.Bean
+import org.springframework.core.env.Environment
 
 @SpringBootApplication
-class Application
+class Application {
+    @Bean
+    fun dataSource(properties: DataSourceProperties, environment: Environment): HikariDataSource {
+        for (key in listOf("spring.datasource.url", "spring.datasource.username", "spring.datasource.password")) {
+            require(environment.getRequiredProperty(key).isNotBlank()) { "$key must not be blank" }
+        }
+        return properties.initializeDataSourceBuilder().type(HikariDataSource::class.java).build()
+    }
+}
 
 fun main(args: Array<String>) {
     runApplication<Application>(*args)
@@ -146,9 +158,9 @@ spring:
   application:
     name: my-app
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:myapp}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: ${DB_JDBC_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   flyway:
     enabled: true
 
@@ -171,6 +183,20 @@ no.nav.security.jwt:
       discoveryurl: ${AZURE_APP_WELL_KNOWN_URL}
       accepted-audience: ${AZURE_APP_CLIENT_ID}
 ```
+
+Use the injected `DB_JDBC_URL` as-is. It carries the host, port and database (`DB_HOST`, `DB_PORT` and `DB_DATABASE`), as well as the JDBC options Nais injects, including TLS settings for private IP. Use `DB_USERNAME` and `DB_PASSWORD` from the same database. Do not print the URL; it can include credentials.
+
+Put local defaults in `application-local.yml` only. These sample values match the local Compose database:
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/myapp
+    username: postgres
+    password: postgres
+```
+
+Activate this profile explicitly for local development (`--spring.profiles.active=local`). Do not activate it on Nais. In a startup test without the local profile, omit and then blank each required setting in turn. Verify startup rejects it before Flyway runs and does not print the value. The datasource bean checks configuration before building the datasource that Flyway uses.
 
 ## Nais Manifest (.nais/nais.yaml)
 
@@ -203,9 +229,10 @@ spec:
       memory: 256Mi
   gcp:
     sqlInstances:
-      - type: POSTGRES_15
+      - type: POSTGRES_18
         databases:
           - name: myapp
+            envVarPrefix: DB
   azure:
     application:
       enabled: true
@@ -216,6 +243,8 @@ spec:
     outbound:
       rules: []
 ```
+
+Use [distinct prefixes](https://doc.nais.io/persistence/cloudsql/reference/) for multiple databases and match each prefix to the corresponding datasource. Adding or changing a prefix in an existing deployment can require a Secret and `SQLUser` reset. Get the application owner's approval for a migration before making the change. Never reset credentials as part of automatic scaffold cleanup.
 
 ## Dockerfile
 
@@ -228,7 +257,7 @@ RUN gradle dependencies --no-daemon
 COPY src ./src
 RUN gradle bootJar --no-daemon
 
-FROM gcr.io/distroless/java21-debian12:nonroot
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
@@ -271,6 +300,8 @@ class ResourceController(
 
 ## Test with MockOAuth2Server + Testcontainers
 
+For Spring Boot slice and integration test examples, see `references/kotlin-testing-examples.md` in the `ktor-scaffold` skill (section "Spring Boot tests").
+
 ```kotlin
 package no.nav.myapp.controller
 
@@ -296,7 +327,7 @@ class ResourceControllerTest {
 
     companion object {
         @Container
-        val postgres = PostgreSQLContainer("postgres:15")
+        val postgres = PostgreSQLContainer("postgres:18")
 
         val mockOAuth2Server = MockOAuth2Server()
 
@@ -352,7 +383,7 @@ class ResourceControllerTest {
 ```yaml
 services:
   postgres:
-    image: postgres:15
+    image: postgres:18
     ports:
       - "5432:5432"
     environment:
