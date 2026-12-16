@@ -115,7 +115,7 @@ CMD ["build/server.js"]
 ### Python with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:28ac2cffb74546348f51dbb2d52ee1c1b157e30ee9d6651aca9f1d448545a8de AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:270f12aac4e7be6b9b30ce72ce62e7d78212c6231ad77a25c0b4dbc524a61b61 AS builder
 WORKDIR /app
 RUN python3 -m venv venv
 ENV PATH=/app/venv/bin:$PATH
