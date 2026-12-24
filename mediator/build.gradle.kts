@@ -49,7 +49,7 @@ dependencies {
 
     implementation("no.nav.dagpenger:ktor-client-metrics:$dpBibliotekerVersion")
 
-    api("com.fasterxml.uuid:java-uuid-generator:5.2.0")
+    api("com.fasterxml.uuid:java-uuid-generator:5.2.1")
 
     testImplementation("io.kotest:kotest-assertions-core-jvm:${libs.versions.kotest.get()}")
     testImplementation("io.kotest:kotest-assertions-json:${libs.versions.kotest.get()}")
